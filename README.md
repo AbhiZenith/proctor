@@ -1,50 +1,127 @@
-# Proctor — AI cheating-detection exam system
+# Proctor — AI-Powered Online Exam Proctoring System
 
-Run: `pip install -r requirements.txt && python app.py` → http://127.0.0.1:5000
+A Flask web app for running online multiple-choice exams with real-time, AI-based cheating detection. The student's webcam and microphone are monitored during the exam, suspicious behaviour adds to an **alert score**, and examiners review each attempt before results are released.
 
-Default logins: `admin / admin123` (/admin/login), `examiner1 / examiner123` (/examiner/login).
-Change these before real use.
+## Features
 
-## Who does what
-- **Admin** — adds/removes students and any number of examiners; can switch any test on/off.
-- **Examiner** — "My Tests": creates tests (questions, duration, shuffle, attempts per student,
-  safe alert score), publishes/unpublishes, edits, deletes. "Sessions": reviews attempts on their
-  own tests and decides: *Valid — release result* or *Invalid — withhold result*.
-- **Student** — Tests (published ones) and **My Results** (every past attempt + released scores).
+- **Face & gaze monitoring** (MediaPipe Face Landmarker + OpenCV `solvePnP`): detects no face, multiple faces, head turned away, and eyes looking off-screen.
+- **Object detection** (YOLOv8n): flags phones and books in the frame.
+- **Audio monitoring**: detects sustained talking through the microphone.
+- **Browser lockdown measures**: required fullscreen, tab/window-switch detection, blocked right-click, copy/paste and dev-tool shortcuts.
+- **Alert scoring with auto-termination**: each test has a configurable safe alert score; reaching it ends the exam automatically.
+- **Three roles**: Admin, Examiner and Student, each with their own dashboard.
+- **Session logs**: every proctoring event is written to a per-attempt CSV in `logs/`.
 
-## Alert score
-Every proctoring event adds points (tune in `app.py`, top: `VIOLATION_WEIGHTS`):
+## Tech Stack
 
-| Event | Points |
-|---|---|
-| No face / looking away | 1 |
-| Second person in frame | 2 |
-| Phone / book | 2 |
-| Talking | 1 |
-| Left tab / window / fullscreen | 3 |
+Python 3.10 · Flask · OpenCV · MediaPipe (Tasks API) · Ultralytics YOLOv8 · NumPy · HTML/CSS/JavaScript · Docker
 
-A condition that keeps going scores once per `ALERT_COOLDOWN_SECONDS` (10 s).
-Each test has a **safe alert score**: when a student reaches it the exam ends automatically
-(status *terminated*). Below it, the examiner decides. Set it to 0 to disable auto-termination.
+## Quick Start
 
-## Tab / window control
-Browsers cannot physically block tab switching. The exam page instead: requires fullscreen,
-detects tab-hidden / window-blur / fullscreen-exit (server-scored), blocks right-click, copy/paste,
-F12/Ctrl+U/etc., and warns on reload/back. For a true lockdown use Safe Exam Browser or similar.
+```bash
+git clone https://github.com/AbhiZenith/proctor.git
+cd proctor
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
 
-## Notes
-- Refreshing the exam page resumes the same attempt with the same clock.
-- Removing an examiner keeps their tests; those become "shared" and any examiner can adopt them.
-- `/check-result` (public roll-number lookup) now redirects to the logged-in **My Results** page.
+Open http://127.0.0.1:5000.
 
+The face-landmark model (~3.7 MB) and YOLOv8n weights (~6 MB) download automatically on first use, so the first run needs an internet connection.
 
-## Deploying (Railway / Render / Hugging Face Spaces / any Docker host)
-- Works with the **latest mediapipe** (uses the Tasks API, no version pin). `requirements.txt` has no pins.
-- `Dockerfile` pre-downloads the face-landmark model and YOLO weights at build time (falls back to first-use download).
-- Set env vars on the host: `SECRET_KEY` (random string, required for real use), optionally `DEFAULT_EXAMINER_PASSWORD`.
-- The app listens on `0.0.0.0:$PORT` (default 5000). Hugging Face Spaces: set the Space port to 7860 or define `PORT=7860`.
-- If the server shows "Internal Server Error", the real traceback is in the host's **runtime/deploy logs** (debug mode is off).
-- `.gitignore` excludes only runtime data (students, sessions, logs). Keep `data/tests.json` and `data/examiners.json` in git.
-- Data is stored in JSON files on local disk: on hosts with ephemeral storage, registrations/results reset on every redeploy/restart.
-- HTTPS is required for camera/mic access (all the hosts above provide it).
-- Change the admin password (`ADMIN_PASSWORD` in app.py) and the default examiner password before real use.
+### Default logins
+
+| Role     | URL               | Username    | Password      |
+|----------|-------------------|-------------|---------------|
+| Admin    | `/admin/login`    | `admin`     | `admin123`    |
+| Examiner | `/examiner/login` | `examiner1` | `examiner123` |
+
+Students register themselves at `/register` (registration is limited to `@ggi.ac.in` email addresses).
+
+> ⚠️ Change these credentials before any real use — see [Security notes](#security-notes).
+
+## Roles
+
+**Admin** adds and removes students and examiners, and can switch any test on or off.
+
+**Examiner** creates tests under *My Tests* (questions, duration, question shuffling, attempts per student, safe alert score), and can publish, edit or delete them. Under *Sessions*, they review attempts on their own tests and mark each one **Valid — release result** or **Invalid — withhold result**.
+
+**Student** sees published tests under *Tests* and every past attempt (plus released scores) under *My Results*.
+
+## How the Alert Score Works
+
+Each proctoring event adds points. Weights are set in `VIOLATION_WEIGHTS` at the top of `app.py`:
+
+| Event                                 | Points |
+|---------------------------------------|:------:|
+| No face / looking away                | 1      |
+| Second person in frame                | 2      |
+| Phone or book detected                | 2      |
+| Talking                               | 1      |
+| Left tab / window / exited fullscreen | 3      |
+
+A condition that continues (e.g. looking away for a minute) scores only once per `ALERT_COOLDOWN_SECONDS` (default 10 s), so a single lapse doesn't snowball.
+
+When a student reaches the test's **safe alert score**, the exam ends automatically with status *terminated*. Below that threshold, the examiner makes the final call. Set the safe alert score to `0` to disable auto-termination.
+
+## A Note on Tab Control
+
+Browsers cannot physically stop a user from switching tabs. Instead, the exam page requires fullscreen, detects tab-hidden / window-blur / fullscreen-exit events (scored on the server), blocks right-click, copy/paste and shortcuts like F12 and Ctrl+U, and warns on reload or back navigation. For a true lockdown, pair it with [Safe Exam Browser](https://safeexambrowser.org/) or similar.
+
+## Project Structure
+
+```
+exam_ui/
+├── app.py               # Flask app: routes, scoring, session handling
+├── face_monitor.py      # Face presence, head pose and eye-gaze detection
+├── object_monitor.py    # YOLOv8 phone/book detection
+├── session_logger.py    # Per-session CSV event logging
+├── templates/           # Jinja2 pages for admin, examiner and student
+├── static/css/          # Styles
+├── data/                # JSON storage (tests, examiners, students, sessions)
+├── logs/                # Session CSV logs (created at runtime)
+├── requirements.txt
+└── Dockerfile
+```
+
+## Deployment
+
+Runs on any Docker host (Railway, Render, Hugging Face Spaces, etc.).
+
+```bash
+docker build -t proctor .
+docker run -p 5000:5000 -e PORT=5000 -e SECRET_KEY=change-me proctor
+```
+
+**Environment variables**
+
+| Variable                    | Required | Purpose                                        |
+|-----------------------------|:--------:|------------------------------------------------|
+| `SECRET_KEY`                | Yes      | Flask session signing key (use a long random string) |
+| `PORT`                      | No       | Port to listen on (default `5000`; use `7860` on HF Spaces) |
+| `DEFAULT_EXAMINER_PASSWORD` | No       | Password for the seeded default examiner       |
+
+**Deployment notes**
+
+- The Dockerfile pre-downloads the ML models at build time, falling back to download-on-first-use if the build has no internet.
+- Camera and microphone access require **HTTPS** (all the hosts above provide it).
+- Data is stored as JSON files on local disk. On hosts with ephemeral storage, registrations and results are lost on every redeploy or restart.
+- Debug mode is off. If you see "Internal Server Error", check the host's runtime logs for the traceback.
+- `requirements.txt` is unpinned and works with the latest MediaPipe (Tasks API).
+
+## Behaviour Notes
+
+- Refreshing the exam page resumes the same attempt with the same timer.
+- Removing an examiner keeps their tests; they become "shared" and any examiner can adopt them.
+- `/check-result` redirects to the logged-in student's *My Results* page.
+
+## Security Notes
+
+This project is suited to demos and small internal use. Before running it for real exams:
+
+- Change `ADMIN_PASSWORD` in `app.py` and the default examiner password.
+- Set a strong `SECRET_KEY`.
+- Passwords are currently stored in plain text in the JSON files; consider hashing them (e.g. `werkzeug.security.generate_password_hash`).
+- `.gitignore` excludes runtime data (`data/students.json`, `data/sessions.json`, `logs/*.csv`) so student data is never committed. Keep `data/tests.json` and `data/examiners.json` in the repo — they hold the seed tests and default examiner.
