@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proctor — AI exam proctoring</title>
+<meta name="description" content="Proctor is a Flask exam system that watches the webcam, microphone and browser during online exams and lets examiners review every attempt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2140;--muted:#5b6078;--bg:#f1f2ee;--card:#fff;--line:#dfe1e8;--brand:#2b3a8c;--brand2:#5a4fa3;--alert:#b3383b;
+--serif:"Source Serif 4",Georgia,serif;--sans:"IBM Plex Sans",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--ink:#e8e9f2;--muted:#a3a7bd;--bg:#14172b;--card:#1d2140;--line:#2e3358;--brand:#8f9cf0;--brand2:#a99cf2;--alert:#f08a8c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+a{color:var(--brand)}
+img{max-width:100%;display:block;border-radius:10px;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(20,25,70,.45)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0 0 .5em}
+h2{font-size:2rem}h3{font-size:1.25rem}
+p{max-width:64ch;color:var(--muted);margin:0 0 1em}
+header.hero{background:linear-gradient(160deg,#22306f,#2f3c8f 55%,#5a4fa3);color:#fff;padding:28px 0 0;overflow:hidden}
+.brand{font-family:var(--serif);font-weight:600;font-size:1.2rem;display:flex;gap:8px;align-items:center}
+.hero-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:48px;align-items:end;padding-top:56px}
+.hero h1{font-size:clamp(2.2rem,4.5vw,3.4rem)}
+.hero p{color:#d6daf3}
+.hero img{border:none;border-radius:12px 12px 0 0;margin-bottom:-1px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 56px}
+.btn{padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;background:#fff;color:#22306f}
+.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5)}
+section{padding:80px 0}
+.flow{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:64px;counter-reset:s}
+.flow li{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;align-items:center;counter-increment:s}
+.flow h3::before{content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;margin-right:10px;border-radius:50%;background:var(--brand);color:var(--bg);font:600 .95rem var(--sans)}
+.score{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;max-width:560px;margin:24px 0}
+td{padding:10px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600;color:var(--alert)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:32px}
+.pair figure{margin:0}figcaption{font-size:.9rem;color:var(--muted);margin-top:10px}
+.stack{display:flex;flex-wrap:wrap;gap:10px;padding:0;list-style:none}
+.stack li{border:1px solid var(--line);border-radius:6px;padding:6px 12px;background:var(--card);font-size:.95rem}
+pre{background:#1c2140;color:#e8e9f2;padding:18px;border-radius:8px;overflow-x:auto;font-size:.9rem}
+footer{padding:32px 0;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--brand2);outline-offset:3px}
+@media (max-width:820px){.hero-grid,.flow li,.pair{grid-template-columns:1fr}.hero-grid{gap:24px}section{padding:56px 0}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Proctor</div>
+    <div class="hero-grid">
+      <div>
+        <h1>Online exams with a fair, watchful eye.</h1>
+        <p>Proctor watches the webcam, microphone and browser while students take a test, scores anything suspicious, and leaves the final decision to a human examiner.</p>
+        <div class="btns">
+          <a class="btn" href="https://github.com/AbhiZenith/proctor">View the code on GitHub</a>
+          <a class="btn ghost" href="#flow">See how it works</a>
+        </div>
+      </div>
+      <img src="screenshots/login.png" alt="Proctor sign-in page">
+    </div>
+  </div>
+</header>
+
+<section id="flow">
+  <div class="wrap">
+    <h2>How an exam session works</h2>
+    <ol class="flow">
+      <li><div><h3>The student picks a test</h3><p>Students sign in with their college email and see only the tests their examiner has published.</p></div>
+        <img src="screenshots/tests.png" alt="List of available tests" loading="lazy"></li>
+      <li><div><h3>The exam locks into fullscreen</h3><p>The timer starts and the browser goes fullscreen. Leaving the tab, the window or fullscreen is recorded.</p></div>
+        <img src="screenshots/exam-start.png" alt="Fullscreen start prompt" loading="lazy"></li>
+      <li><div><h3>AI monitors the session</h3><p>MediaPipe tracks the face, head pose and eye gaze, YOLOv8 looks for phones and books, and the microphone listens for talking. Each event adds to the alert score.</p></div>
+        <img src="screenshots/exam-ended.png" alt="Exam ended after too many alerts" loading="lazy"></li>
+      <li><div><h3>The examiner reviews every attempt</h3><p>A timeline shows each alert. The examiner marks the attempt valid and releases the score, or withholds it.</p></div>
+        <img src="screenshots/session-review.png" alt="Examiner session review with violation timeline" loading="lazy"></li>
+      <li><div><h3>The student sees the result</h3><p>Scores appear only after release, along with the alert score for each attempt.</p></div>
+        <img src="screenshots/my-results.png" alt="Student results page" loading="lazy"></li>
+    </ol>
+  </div>
+</section>
+
+<section class="score">
+  <div class="wrap">
+    <h2>The alert score</h2>
+    <p>Every test has a safe limit. Reach it and the exam ends automatically; stay below it and the examiner decides. A condition that keeps going scores only once every 10 seconds.</p>
+    <table>
+      <tr><td>Face missing or looking away</td><td>+1</td></tr>
+      <tr><td>Talking</td><td>+1</td></tr>
+      <tr><td>Second person in frame</td><td>+2</td></tr>
+      <tr><td>Phone or book detected</td><td>+2</td></tr>
+      <tr><td>Left the tab, window or fullscreen</td><td>+3</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Built for three roles</h2>
+    <p>Examiners create and publish their own tests and review attempts. Admins manage students, examiners and every test.</p>
+    <div class="pair">
+      <figure><img src="screenshots/examiner-sessions.png" alt="Examiner sessions list" loading="lazy"><figcaption>Examiners see every attempt waiting for a decision.</figcaption></figure>
+      <figure><img src="screenshots/test-editor.png" alt="Test editor" loading="lazy"><figcaption>Tests have their own duration, shuffling and safe alert limit.</figcaption></figure>
+      <figure><img src="screenshots/admin-examiners.png" alt="Admin examiner management" loading="lazy"><figcaption>Admins add and remove examiner accounts.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="score">
+  <div class="wrap">
+    <h2>Run it yourself</h2>
+    <ul class="stack"><li>Python</li><li>Flask</li><li>OpenCV</li><li>MediaPipe</li><li>YOLOv8</li><li>JavaScript</li><li>Docker</li></ul>
+<pre><code>git clone https://github.com/AbhiZenith/proctor.git
+cd proctor
+pip install -r requirements.txt
+python app.py</code></pre>
+    <p>Setup details, default logins and deployment notes are in the <a href="https://github.com/AbhiZenith/proctor#readme">README</a>.</p>
+  </div>
+</section>
+
+<footer><div class="wrap">Proctor · <a href="https://github.com/AbhiZenith/proctor">github.com/AbhiZenith/proctor</a></div></footer>
+</body>
+</html>
