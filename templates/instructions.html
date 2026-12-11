@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam instructions — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" style="color:var(--primary-dark);">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3z" stroke="#1E2A66" stroke-width="1.6"/><path d="M9 12l2 2 4-4" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Proctor
+    </div>
+  </div>
+
+  <div class="instr-wrap">
+    <div class="instr-card">
+      <h1 style="font-size:1.5rem;">Before you begin, {{ name }}</h1>
+      <p style="color:var(--ink-soft); font-size:0.95rem; margin-top:-6px;">You're about to start <strong>{{ test.title }}</strong>. This exam is monitored automatically to keep things fair for everyone. Here's what to know:</p>
+
+      {% if test.description %}<p style="font-size:0.92rem; margin-top:0;">{{ test.description }}</p>{% endif %}
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 4px;">
+        <span class="badge neutral">{{ test.questions|length }} questions</span>
+        <span class="badge neutral">{{ test.duration_minutes }} minutes</span>
+        {% if test.max_attempts %}<span class="badge neutral">{{ test.max_attempts }} attempt{{ '' if test.max_attempts == 1 else 's' }} allowed</span>{% endif %}
+      </div>
+
+      <div class="checklist">
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="checklist-text"><strong>Stay visible</strong><span>Keep your face in frame for the full duration of the exam.</span></div>
+        </div>
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><circle cx="17" cy="10" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="checklist-text"><strong>Take it alone</strong><span>A second person appearing in frame will be flagged.</span></div>
+        </div>
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="7" y="2" width="10" height="20" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M11 18h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="checklist-text"><strong>No devices or notes</strong><span>Phones, books, and written notes aren't permitted during the exam.</span></div>
+        </div>
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="checklist-text"><strong>Stay on this window, in fullscreen</strong><span>The exam runs fullscreen. Switching tabs, opening another window or leaving fullscreen is detected and adds to your alert score.</span></div>
+        </div>
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v9l5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg></div>
+          <div class="checklist-text"><strong>Alert score{% if test.alert_threshold %} — ends at {{ test.alert_threshold }}{% endif %}</strong><span>{% if test.alert_threshold %}Each alert adds points. If your score reaches {{ test.alert_threshold }}, the exam ends automatically. Below that, your examiner decides whether your attempt is valid.{% else %}Alerts add points to your alert score, which your examiner reviews to decide whether your attempt is valid.{% endif %}</span></div>
+        </div>
+        <div class="checklist-item">
+          <div class="checklist-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/><path d="M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+          <div class="checklist-text"><strong>Flags are reviewed, not final</strong><span>Your instructor reviews flagged moments after submission — a flag alone isn't a verdict.</span></div>
+        </div>
+      </div>
+
+      <div class="cam-check-box">
+        <div style="flex-shrink:0; width:220px;">
+          <div class="webcam-wrap">
+            <video id="preview" autoplay playsinline muted></video>
+            <div class="live-dot"><span class="pulse"></span>PREVIEW</div>
+          </div>
+        </div>
+        <div>
+          <strong style="display:block; margin-bottom:4px; font-size:0.95rem;">Camera check</strong>
+          <p id="cam-status" style="font-size:0.87rem; color:var(--ink-soft); margin:0;">Requesting camera access…</p>
+        </div>
+      </div>
+
+      <label class="consent-check">
+        <input type="checkbox" id="consent">
+        I understand and agree to be monitored during this exam.
+      </label>
+
+      <a href="{{ url_for('exam', test_id=test.id) }}" class="btn full" id="start-btn" style="pointer-events:none; opacity:0.45;">
+        Start exam
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('preview');
+    const camStatus = document.getElementById('cam-status');
+    const consent = document.getElementById('consent');
+    const startBtn = document.getElementById('start-btn');
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+        camStatus.textContent = 'Camera connected — you look good to go.';
+        camStatus.style.color = 'var(--green)';
+      })
+      .catch(() => {
+        camStatus.textContent = 'Camera access denied. Please allow camera permission and reload this page.';
+        camStatus.style.color = 'var(--red)';
+      });
+
+    function updateStartButton() {
+      const ready = consent.checked && video.srcObject;
+      startBtn.style.pointerEvents = ready ? 'auto' : 'none';
+      startBtn.style.opacity = ready ? '1' : '0.45';
+    }
+    consent.addEventListener('change', updateStartButton);
+    video.addEventListener('loadedmetadata', updateStartButton);
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Session review — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% from "_macros.html" import status_badge, alert_badge %}
+  {% set nav_active = 'sessions' %}
+  {% include "_examiner_nav.html" %}
+
+  <div class="admin-wrap">
+    <p style="margin-bottom:4px;"><a href="{{ url_for('examiner_dashboard') }}">&larr; Back to sessions</a></p>
+    <h1 style="font-size:1.3rem;">{{ s.name }} — {{ s.roll }}</h1>
+    <p class="muted" style="margin-top:-8px;">{{ s.test_title }} · submitted {{ s.submitted_at.replace('T', ' ') }}</p>
+
+    <div style="display:flex; gap:16px; margin:20px 0; flex-wrap:wrap;">
+      <div class="side-card" style="flex:1; min-width:150px;">
+        <h3>Score</h3>
+        <div class="timer-value" style="font-size:1.6rem;">{{ s.score }} / {{ s.total }}</div>
+      </div>
+      <div class="side-card" style="flex:1; min-width:150px;">
+        <h3>Alert score</h3>
+        <div class="timer-value" style="font-size:1.6rem; color:var(--red);">{{ s.alert_score }}{% if s.alert_threshold %}<span style="font-size:1rem; color:var(--ink-soft);"> / {{ s.alert_threshold }}</span>{% endif %}</div>
+        <div class="muted" style="margin-top:4px;">{% if s.alert_threshold %}safe limit {{ s.alert_threshold }}{% else %}no auto-terminate limit{% endif %}</div>
+      </div>
+      <div class="side-card" style="flex:1; min-width:150px;">
+        <h3>Status</h3>
+        {{ status_badge(s) }}
+      </div>
+    </div>
+
+    {% if s.status == 'terminated' %}
+    <div class="error-msg" style="align-items:flex-start;">
+      <div>
+        <strong>The system ended this exam automatically.</strong> {{ s.termination_reason }}
+        The score above covers only the answers given before it ended. If the alerts look like false positives in the timeline below, you can still release the result.
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="side-card" style="margin-bottom:24px;">
+      <h3>Your decision</h3>
+      <p class="muted" style="margin-top:0;">
+        {% if s.status == 'released' %}You released this result — the student can see the score.
+        {% elif s.status == 'invalid' %}You marked this attempt invalid — the student sees no score.
+        {% else %}Decide whether this attempt is valid. Nothing is visible to the student until you release it.{% endif %}
+      </p>
+      <div class="row-actions">
+        {% if s.status != 'released' %}
+        <form method="POST" action="{{ url_for('examiner_decide', session_id=s.id) }}">
+          <input type="hidden" name="decision" value="release">
+          <button type="submit" class="btn">Valid — release result</button>
+        </form>
+        {% endif %}
+        {% if s.status != 'invalid' %}
+        <form method="POST" action="{{ url_for('examiner_decide', session_id=s.id) }}">
+          <input type="hidden" name="decision" value="invalid">
+          <button type="submit" class="btn danger">Invalid — withhold result</button>
+        </form>
+        {% endif %}
+        {% if s.status in ('released', 'invalid') %}
+        <form method="POST" action="{{ url_for('examiner_decide', session_id=s.id) }}">
+          <input type="hidden" name="decision" value="pending">
+          <button type="submit" class="btn secondary">Undo (back to pending)</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    <h3 style="font-size:0.95rem; margin-top:28px;">Violation timeline</h3>
+    {% if log_rows %}
+    <table class="admin-table">
+      <thead><tr><th>Timestamp</th><th>Type</th><th>Detail</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for row in log_rows %}
+        <tr>
+          <td>{{ row.timestamp }}</td>
+          <td>
+            {% if row.type == 'face' %}<span class="badge low" style="background:var(--primary-tint); color:var(--primary);">Face</span>
+            {% elif row.type == 'object' %}<span class="badge high">Object</span>
+            {% elif row.type == 'voice' %}<span class="badge" style="background:var(--amber-bg); color:var(--amber);">Voice</span>
+            {% elif row.type == 'tab' %}<span class="badge" style="background:#EDE7F6; color:var(--violet);">Tab / window</span>
+            {% elif row.type == 'system' %}<span class="badge high">System</span>
+            {% else %}{{ row.type }}{% endif %}
+          </td>
+          <td style="font-family:monospace; font-size:0.82rem;">{{ row.detail }}</td>
+          <td>{{ row.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--ink-soft);">No violations were recorded during this session.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

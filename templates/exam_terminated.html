@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam ended — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="split-screen" style="background:var(--paper);">
+    <div class="split-panel-form" style="margin:auto; flex:none;">
+      <div class="form-card" style="max-width:440px;">
+        <div class="submitted-icon" style="background:var(--red-bg); color:var(--red);">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 16.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M10.3 3.9L2.4 17.6A2 2 0 004.1 20.6h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        </div>
+        <h1 style="font-size:1.5rem;">Your exam was ended</h1>
+        <p class="form-sub">Too many proctoring alerts were recorded, so the system ended this exam automatically, {{ name }}. Answers you'd already entered were saved.</p>
+        <p style="font-size:0.9rem; color:var(--ink-soft);">Your examiner will look at the session. If they find the alerts were mistaken, they can still accept your attempt. If you think something went wrong (for example a camera or microphone problem), please speak to your examiner.</p>
+        <a href="{{ url_for('my_results') }}" class="btn full" style="margin-top:14px;">Go to My Results</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

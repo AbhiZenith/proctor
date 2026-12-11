@@ -1,0 +1,11 @@
+{% macro status_badge(s) -%}
+  {%- if s.status == 'released' %}<span class="badge low">Released</span>
+  {%- elif s.status == 'terminated' %}<span class="badge high">Auto-terminated</span>
+  {%- elif s.status == 'invalid' %}<span class="badge high">Invalid</span>
+  {%- else %}<span class="badge warn">Pending review</span>{% endif -%}
+{%- endmacro %}
+
+{% macro alert_badge(s) -%}
+  {%- set hot = (s.alert_threshold and s.alert_score >= s.alert_threshold * 0.6) or (not s.alert_threshold and s.alert_score > 5) -%}
+  <span class="badge {{ 'high' if hot else 'low' }}">{{ s.alert_score }}{% if s.alert_threshold %} / {{ s.alert_threshold }}{% endif %}</span>
+{%- endmacro %}

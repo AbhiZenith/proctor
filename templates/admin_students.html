@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All students — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% from "_macros.html" import status_badge, alert_badge %}
+  <div class="topbar">
+    <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#1E2A66" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Admin Portal
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('admin_dashboard') }}" class="student-tag" style="text-decoration:none;">Dashboard</a>
+      <a href="{{ url_for('admin_manage_students') }}" class="student-tag" style="text-decoration:none;">Students</a>
+      <a href="{{ url_for('admin_students') }}" class="student-tag" style="text-decoration:none;">Attempts</a>
+      <a href="{{ url_for('admin_examiners') }}" class="student-tag" style="text-decoration:none;">Examiners</a>
+      <a href="{{ url_for('admin_tests') }}" class="student-tag" style="text-decoration:none;">Tests</a>
+      <a href="{{ url_for('admin_logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">All student sessions</h1>
+
+    {% if sessions %}
+    <table class="admin-table">
+      <thead><tr><th>Student</th><th>Roll no.</th><th>Test</th><th>Score</th><th>Alert score</th><th>Status</th><th>Submitted</th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.roll }}</td>
+          <td>{{ s.test_title }}</td>
+          <td>{{ s.score }} / {{ s.total }}</td>
+          <td>{{ alert_badge(s) }}</td>
+          <td>{{ status_badge(s) }}</td>
+          <td style="color:var(--ink-soft); font-size:0.85rem;">{{ s.submitted_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--ink-soft);">No student sessions recorded yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

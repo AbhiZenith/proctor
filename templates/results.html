@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My results — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set nav_active = 'results' %}
+  {% include "_student_nav.html" %}
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">My results</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">Every test you've taken. A score appears once your examiner has reviewed the attempt and released it.</p>
+
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="notice">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    {% if results %}
+    <table class="admin-table" style="margin-top:18px;">
+      <thead>
+        <tr><th>Test</th><th>Taken on</th><th>Result</th><th>Alert score</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ r.test_title or 'Test' }}</td>
+          <td>{{ r.submitted_at.replace('T', ' ') }}</td>
+          <td>
+            {% if r.status == 'released' %}
+              <strong style="font-family:var(--serif);">{{ r.score }} / {{ r.total }}</strong>
+              <span class="muted">({{ r.percent }}%)</span>
+            {% else %}<span class="muted">—</span>{% endif %}
+          </td>
+          <td>
+            <span class="badge {{ 'high' if r.alert_threshold and r.alert_score >= r.alert_threshold * 0.6 else 'low' }}">{{ r.alert_score }}{% if r.alert_threshold %} / {{ r.alert_threshold }}{% endif %}</span>
+          </td>
+          <td>
+            {% if r.status == 'released' %}<span class="badge low">Released</span>
+            {% elif r.status == 'pending' %}<span class="badge warn">Under review</span>
+            {% elif r.status == 'terminated' %}<span class="badge high">Ended automatically</span>
+            {% elif r.status == 'invalid' %}<span class="badge high">Marked invalid</span>{% endif %}
+          </td>
+        </tr>
+        {% if r.status == 'terminated' or r.status == 'invalid' %}
+        <tr>
+          <td colspan="5" style="background:var(--paper); font-size:0.85rem; color:var(--ink-soft);">
+            {% if r.status == 'terminated' %}
+              This exam was ended automatically because the alert score reached the safe limit. Your examiner can still review it — contact them if you believe this was a mistake.
+            {% else %}
+              Your examiner reviewed this attempt and did not accept it, so no score is shown. Contact your examiner for details.
+            {% endif %}
+          </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="side-card empty-card">
+      <p style="color:var(--ink-soft); margin:0 0 14px;">You haven't taken any tests yet.</p>
+      <a href="{{ url_for('tests_list') }}" class="btn">See available tests</a>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

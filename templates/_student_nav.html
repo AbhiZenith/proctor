@@ -1,0 +1,12 @@
+<div class="topbar">
+  <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3z" stroke="#1E2A66" stroke-width="1.6"/><path d="M9 12l2 2 4-4" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Proctor
+  </div>
+  <div class="topbar-right">
+    <a href="{{ url_for('tests_list') }}" class="student-tag" style="text-decoration:none;{% if nav_active == 'tests' %} background:var(--primary); color:#fff;{% endif %}">Tests</a>
+    <a href="{{ url_for('my_results') }}" class="student-tag" style="text-decoration:none;{% if nav_active == 'results' %} background:var(--primary); color:#fff;{% endif %}">My Results</a>
+    <div class="student-tag">{{ name }}</div>
+    <a href="{{ url_for('logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+  </div>
+</div>

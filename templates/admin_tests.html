@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage tests — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#1E2A66" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Admin Portal
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('admin_dashboard') }}" class="student-tag" style="text-decoration:none;">Dashboard</a>
+      <a href="{{ url_for('admin_manage_students') }}" class="student-tag" style="text-decoration:none;">Students</a>
+      <a href="{{ url_for('admin_students') }}" class="student-tag" style="text-decoration:none;">Attempts</a>
+      <a href="{{ url_for('admin_examiners') }}" class="student-tag" style="text-decoration:none;">Examiners</a>
+      <a href="{{ url_for('admin_tests') }}" class="student-tag" style="text-decoration:none;">Tests</a>
+      <a href="{{ url_for('admin_logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">Manage tests</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">Examiners create and edit their own tests. As admin you can switch any test on or off. Only active tests are visible to students.</p>
+
+    {% if tests %}
+    <table class="admin-table">
+      <thead><tr><th>Title</th><th>Created by</th><th>Questions</th><th>Duration</th><th>Safe alert score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for t in tests %}
+        <tr>
+          <td>{{ t.title }}</td>
+          <td>{% if t.created_by and t.created_by.lower() in examiner_names %}{{ t.created_by }}{% else %}<span class="badge neutral">shared</span>{% endif %}</td>
+          <td>{{ t.questions|length }}</td>
+          <td>{{ t.duration_minutes }} min</td>
+          <td>{{ t.alert_threshold if t.alert_threshold else 'Off' }}</td>
+          <td>
+            {% if t.active %}<span class="badge low">Active</span>{% else %}<span class="badge high">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_tests') }}" style="margin:0;">
+              <input type="hidden" name="test_id" value="{{ t.id }}">
+              <button type="submit" class="btn secondary" style="padding:5px 12px; font-size:0.82rem;">
+                {% if t.active %}Deactivate{% else %}Activate{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--ink-soft);">No tests yet. Examiners create them from their portal.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage examiners — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#1E2A66" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Admin Portal
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('admin_dashboard') }}" class="student-tag" style="text-decoration:none;">Dashboard</a>
+      <a href="{{ url_for('admin_manage_students') }}" class="student-tag" style="text-decoration:none;">Students</a>
+      <a href="{{ url_for('admin_students') }}" class="student-tag" style="text-decoration:none;">Attempts</a>
+      <a href="{{ url_for('admin_examiners') }}" class="student-tag" style="text-decoration:none;">Examiners</a>
+      <a href="{{ url_for('admin_tests') }}" class="student-tag" style="text-decoration:none;">Tests</a>
+      <a href="{{ url_for('admin_logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">Examiners</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">Add as many examiner (teacher) accounts as you need. Each examiner creates their own tests and reviews the attempts on them.</p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <div class="two-col" style="margin-top:20px;">
+      <div>
+        {% if examiners %}
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Username</th><th>Tests</th><th></th></tr></thead>
+          <tbody>
+            {% for e in examiners %}
+            <tr>
+              <td>{{ e.name }}</td>
+              <td style="font-family:monospace; font-size:0.85rem;">{{ e.username }}</td>
+              <td>{{ counts[e.username] }}</td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_delete_examiner', username=e.username) }}" data-name="{{ e.name }}" style="margin:0;" onsubmit="return confirm('Remove ' + this.dataset.name + '? Their tests stay, and any examiner can then manage them.');">
+                  <button type="submit" class="btn small" style="background:var(--red);">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="side-card empty-card" style="margin-top:0;">
+          <p style="color:var(--ink-soft); margin:0;">No examiners yet. Add one — until then, nobody can review sessions or release results.</p>
+        </div>
+        {% endif %}
+        <p style="color:var(--ink-faint); font-size:0.85rem; margin-top:14px;">Removing an examiner keeps their tests and students' past results. Those tests become shared, so any remaining examiner can edit them and review their attempts.</p>
+      </div>
+
+      <div class="side-card">
+        <h3>Add an examiner</h3>
+        <form method="POST" action="{{ url_for('admin_examiners') }}">
+          <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" required></div>
+          <div class="field"><label for="username">Username</label><input type="text" id="username" name="username" required pattern="[A-Za-z0-9._\-]{3,30}" title="3-30 characters: letters, numbers, dot, dash, underscore"></div>
+          <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required minlength="6"><span class="hint">At least 6 characters.</span></div>
+          <button type="submit" class="btn full">Add examiner</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

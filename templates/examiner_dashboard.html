@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Examiner dashboard — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% from "_macros.html" import status_badge, alert_badge %}
+  {% set nav_active = 'sessions' %}
+  {% include "_examiner_nav.html" %}
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">Exam sessions</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">
+      Attempts on your tests. Review the monitoring log, then release the result or mark the attempt invalid.
+      {% if needs_review %}<strong style="color:var(--amber);">{{ needs_review }} waiting for your decision.</strong>{% endif %}
+    </p>
+
+    {% if sessions %}
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Roll no.</th>
+          <th>Test</th>
+          <th>Score</th>
+          <th>Alert score</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.roll }}</td>
+          <td>{{ s.test_title }}</td>
+          <td>{{ s.score }} / {{ s.total }}</td>
+          <td>{{ alert_badge(s) }}</td>
+          <td>{{ status_badge(s) }}</td>
+          <td><a href="{{ url_for('examiner_session_detail', session_id=s.id) }}" class="btn secondary small">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--ink-soft);">No exam sessions yet. They'll appear here once students submit. <a href="{{ url_for('examiner_tests') }}">Manage your tests</a></p>
+    {% endif %}
+  </div>
+</body>
+</html>

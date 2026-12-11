@@ -1,0 +1,9 @@
+# Runtime data only. Do NOT ignore data/tests.json or data/examiners.json —
+# they hold the seed tests and the default examiner account.
+data/students.json
+data/sessions.json
+logs/*.csv
+models/*.task
+__pycache__/
+*.pyc
+.venv/

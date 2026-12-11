@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Submitted — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="split-screen" style="background:var(--paper);">
+    <div class="split-panel-form" style="margin:auto; flex:none;">
+      <div class="form-card" style="max-width:420px;">
+        <div class="submitted-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h1 style="font-size:1.5rem;">Exam submitted</h1>
+        <p class="form-sub">Your responses and monitoring session have been recorded for <strong>{{ record.test_title }}</strong> (roll number <strong>{{ record.roll }}</strong>). An examiner will review your session before your result is released.</p>
+
+        <a href="{{ url_for('my_results') }}" class="btn full">Go to My Results</a>
+        <a href="{{ url_for('tests_list') }}" class="btn full secondary" style="margin-top:10px;">Back to tests</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

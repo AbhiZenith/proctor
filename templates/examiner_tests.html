@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My tests — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set nav_active = 'tests' %}
+  {% include "_examiner_nav.html" %}
+
+  <div class="admin-wrap">
+    <div class="page-head">
+      <div>
+        <h1 style="font-size:1.3rem; margin-bottom:2px;">My tests</h1>
+        <p style="color:var(--ink-soft); font-size:0.92rem; margin:0;">Create tests, set the questions and rules, and publish them to students.</p>
+      </div>
+      <a href="{{ url_for('examiner_test_new') }}" class="btn">+ Create test</a>
+    </div>
+
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="notice">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    {% if rows %}
+    <table class="admin-table" style="margin-top:18px;">
+      <thead>
+        <tr><th>Title</th><th>Questions</th><th>Duration</th><th>Safe alert score</th><th>Attempts</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        {% set t = r.test %}
+        <tr>
+          <td>
+            {{ t.title }}
+            {% if r.shared %}<span class="badge neutral" title="Its creator's account was removed, so any examiner can manage it.">shared</span>{% endif %}
+          </td>
+          <td>{{ t.questions|length }}</td>
+          <td>{{ t.duration_minutes }} min</td>
+          <td>{{ t.alert_threshold if t.alert_threshold else 'Off' }}</td>
+          <td>
+            {{ r.attempts }}
+            {% if r.to_review %}<span class="badge warn">{{ r.to_review }} to review</span>{% endif %}
+          </td>
+          <td>{% if t.active %}<span class="badge low">Published</span>{% else %}<span class="badge neutral">Draft</span>{% endif %}</td>
+          <td>
+            <div class="row-actions">
+              <form method="POST" action="{{ url_for('examiner_test_toggle', test_id=t.id) }}">
+                <button type="submit" class="btn secondary small">{% if t.active %}Unpublish{% else %}Publish{% endif %}</button>
+              </form>
+              <a href="{{ url_for('examiner_test_edit', test_id=t.id) }}" class="btn secondary small">Edit</a>
+              <form method="POST" action="{{ url_for('examiner_test_delete', test_id=t.id) }}" data-title="{{ t.title }}" onsubmit="return confirm('Delete “' + this.dataset.title + '”? Past attempts and results are kept.');">
+                <button type="submit" class="btn secondary small" style="color:var(--red);">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="side-card empty-card">
+      <p style="color:var(--ink-soft); margin:0 0 14px;">You haven't created any tests yet.</p>
+      <a href="{{ url_for('examiner_test_new') }}" class="btn">Create your first test</a>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

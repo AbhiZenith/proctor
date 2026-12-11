@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage students — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#1E2A66" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Admin Portal
+    </div>
+    <div class="topbar-right">
+      <a href="{{ url_for('admin_dashboard') }}" class="student-tag" style="text-decoration:none;">Dashboard</a>
+      <a href="{{ url_for('admin_manage_students') }}" class="student-tag" style="text-decoration:none;">Students</a>
+      <a href="{{ url_for('admin_students') }}" class="student-tag" style="text-decoration:none;">Attempts</a>
+      <a href="{{ url_for('admin_examiners') }}" class="student-tag" style="text-decoration:none;">Examiners</a>
+      <a href="{{ url_for('admin_tests') }}" class="student-tag" style="text-decoration:none;">Tests</a>
+      <a href="{{ url_for('admin_logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+    </div>
+  </div>
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">Manage students</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">Assign new student accounts, or remove ones that shouldn't have access.</p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <div class="side-card" style="max-width:440px; margin-bottom:28px;">
+      <h3>Assign a new student</h3>
+      <form method="POST" action="{{ url_for('admin_manage_students') }}">
+        <div class="field"><label for="name">Full name</label><input type="text" id="name" name="name" required></div>
+        <div class="field"><label for="roll">Roll number</label><input type="text" id="roll" name="roll" required></div>
+        <div class="field"><label for="email">College email</label><input type="email" id="email" name="email" required placeholder="student@{{ allowed_domain.lstrip('@') }}"></div>
+        <div class="field"><label for="password">Temporary password</label><input type="password" id="password" name="password" required></div>
+        <button type="submit" class="btn full">Add student</button>
+      </form>
+    </div>
+
+    <h3 style="font-size:0.95rem;">Registered students</h3>
+    {% if students %}
+    <table class="admin-table">
+      <thead><tr><th>Name</th><th>Roll no.</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.roll }}</td>
+          <td>{{ s.email }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_delete_student', email=s.email) }}" style="margin:0;">
+              <button type="submit" class="btn secondary" style="padding:5px 12px; font-size:0.82rem; color:var(--red); border-color:var(--red);">Remove</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:var(--ink-soft);">No students registered yet.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

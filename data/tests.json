@@ -1,0 +1,95 @@
+[
+  {
+    "id": "t1",
+    "title": "Data Structures Final Quiz",
+    "active": true,
+    "questions": [
+      {
+        "id": 1,
+        "text": "Which library is used in this project to detect facial landmarks in real time?",
+        "options": [
+          "TensorFlow",
+          "MediaPipe",
+          "PyTorch",
+          "Scikit-learn"
+        ],
+        "answer": "MediaPipe"
+      },
+      {
+        "id": 2,
+        "text": "What does the OpenCV function solvePnP() estimate?",
+        "options": [
+          "Image brightness",
+          "3D head pose/rotation from 2D points",
+          "Number of faces in frame",
+          "Audio volume"
+        ],
+        "answer": "3D head pose/rotation from 2D points"
+      },
+      {
+        "id": 3,
+        "text": "In head pose estimation, which angle describes a left-right head turn?",
+        "options": [
+          "Roll",
+          "Pitch",
+          "Yaw",
+          "Tilt"
+        ],
+        "answer": "Yaw"
+      },
+      {
+        "id": 4,
+        "text": "Why does the system wait before raising a 'no face' alert instead of alerting instantly?",
+        "options": [
+          "To save battery",
+          "To avoid false alarms from brief, natural movement",
+          "Because MediaPipe is slow",
+          "It doesn't wait, it alerts instantly"
+        ],
+        "answer": "To avoid false alarms from brief, natural movement"
+      },
+      {
+        "id": 5,
+        "text": "What format is used to log detected violations for later review?",
+        "options": [
+          "PDF",
+          "CSV",
+          "XML",
+          "Plain image"
+        ],
+        "answer": "CSV"
+      }
+    ],
+    "created_by": "examiner1"
+  },
+  {
+    "id": "t2",
+    "title": "Operating Systems Midterm",
+    "active": false,
+    "questions": [
+      {
+        "id": 1,
+        "text": "What is a deadlock?",
+        "options": [
+          "A crashed process",
+          "Two or more processes waiting on each other forever",
+          "A memory leak",
+          "A type of scheduler"
+        ],
+        "answer": "Two or more processes waiting on each other forever"
+      },
+      {
+        "id": 2,
+        "text": "Which scheduling algorithm can cause starvation?",
+        "options": [
+          "Round Robin",
+          "FCFS",
+          "Priority Scheduling",
+          "None of these"
+        ],
+        "answer": "Priority Scheduling"
+      }
+    ],
+    "created_by": "examiner1"
+  }
+]

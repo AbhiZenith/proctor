@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ 'Edit test' if mode == 'edit' else 'Create test' }} — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set nav_active = 'tests' %}
+  {% include "_examiner_nav.html" %}
+
+  <div class="admin-wrap">
+    <p style="margin-bottom:4px;"><a href="{{ url_for('examiner_tests') }}">&larr; Back to my tests</a></p>
+    <h1 style="font-size:1.3rem;">{{ 'Edit test' if mode == 'edit' else 'Create a test' }}</h1>
+
+    {% if mode == 'edit' and test.attempts %}
+      <div class="notice">{{ test.attempts }} attempt{{ '' if test.attempts == 1 else 's' }} already recorded for this test. Editing questions won't change scores that were already recorded.</div>
+    {% endif %}
+
+    {% if error %}
+      <div class="error-msg" id="server-error">{{ error }}</div>
+    {% endif %}
+    <div class="error-msg" id="client-error" style="display:none;"></div>
+
+    <form method="POST" id="test-form" autocomplete="off">
+      <input type="hidden" name="questions_json" id="questions_json">
+
+      <div class="side-card" style="margin-bottom:22px;">
+        <h3>Test settings</h3>
+        <div class="field">
+          <label for="title">Title</label>
+          <input type="text" id="title" name="title" maxlength="120" required value="{{ form.get('title', '') }}" placeholder="e.g. Unit 3 — Graphs quiz">
+        </div>
+        <div class="field">
+          <label for="description">Description <span style="font-weight:400;">(optional, shown to students)</span></label>
+          <textarea id="description" name="description" maxlength="1000" rows="2">{{ form.get('description', '') }}</textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="duration_minutes">Duration (minutes)</label>
+            <input type="number" id="duration_minutes" name="duration_minutes" min="1" max="300" required value="{{ form.get('duration_minutes', 30) }}">
+            <span class="hint">The exam auto-submits when time runs out.</span>
+          </div>
+          <div class="field">
+            <label for="alert_threshold">Safe alert score</label>
+            <input type="number" id="alert_threshold" name="alert_threshold" min="0" max="500" required value="{{ form.get('alert_threshold', 15) }}">
+            <span class="hint">The exam ends automatically when a student reaches this. <strong>0</strong> = never auto-end.</span>
+          </div>
+          <div class="field">
+            <label for="max_attempts">Attempts per student</label>
+            <input type="number" id="max_attempts" name="max_attempts" min="0" max="10" required value="{{ form.get('max_attempts', 1) }}">
+            <span class="hint"><strong>0</strong> = unlimited.</span>
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" name="shuffle" {% if form.get('shuffle') %}checked{% endif %}>
+          <span>Shuffle question and option order for each student</span>
+        </label>
+        <label class="check-row">
+          <input type="checkbox" name="active" {% if form.get('active') %}checked{% endif %}>
+          <span>Published — visible to students now
+            <small>Leave unticked to save it as a draft.</small></span>
+        </label>
+
+        <div class="notice" style="margin-bottom:0;">
+          <strong>How the alert score works.</strong>
+          Face missing or looking away <strong>+{{ weights.face }}</strong> · second person <strong>+{{ weights.multi_face }}</strong> ·
+          phone or book <strong>+{{ weights.object }}</strong> · talking <strong>+{{ weights.voice }}</strong> ·
+          leaving the tab, window or fullscreen <strong>+{{ weights.tab }}</strong>.
+          A condition that keeps going scores once every {{ cooldown }} seconds. At the safe alert score the exam ends automatically;
+          below it, you review each attempt and choose whether to release the result.
+        </div>
+      </div>
+
+      <div class="page-head" style="margin-bottom:12px;">
+        <h3 style="font-size:1.05rem; margin:0;">Questions <span class="muted" id="q-count"></span></h3>
+      </div>
+      <div class="q-legend">Type the options and click the circle next to the correct one. Leave extra options blank to ignore them.</div>
+
+      <div id="questions"></div>
+
+      <div class="row-actions" style="margin:6px 0 30px;">
+        <button type="button" class="btn secondary" id="add-question">+ Add question</button>
+      </div>
+
+      <div class="row-actions">
+        <button type="submit" class="btn">{{ 'Save changes' if mode == 'edit' else 'Create test' }}</button>
+        <a href="{{ url_for('examiner_tests') }}" class="btn secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const initialQuestions = {{ builder_questions | tojson }};
+    const questionsEl = document.getElementById('questions');
+    const countEl = document.getElementById('q-count');
+    const MAX_OPTIONS = 8;
+    let uid = 0;
+
+    function el(tag, props, ...children) {
+      const node = document.createElement(tag);
+      Object.assign(node, props || {});
+      node.append(...children);
+      return node;
+    }
+
+    function renumber() {
+      const cards = questionsEl.querySelectorAll('.q-card');
+      cards.forEach((card, i) => { card.querySelector('.q-title').textContent = `Question ${i + 1}`; });
+      countEl.textContent = `(${cards.length})`;
+    }
+
+    function markCorrect(list) {
+      list.querySelectorAll('.opt-row').forEach(row => {
+        row.classList.toggle('is-correct', row.querySelector('input[type=radio]').checked);
+      });
+    }
+
+    function addOptionRow(list, group, value, checked) {
+      const radio = el('input', { type: 'radio', name: group, title: 'Mark as the correct answer' });
+      radio.checked = !!checked;
+      radio.addEventListener('change', () => markCorrect(list));
+      const text = el('input', { type: 'text', maxLength: 300, placeholder: 'Option text' });
+      text.value = value || '';
+      const remove = el('button', { type: 'button', className: 'icon-btn', title: 'Remove option' }, '✕');
+      remove.addEventListener('click', () => {
+        if (list.querySelectorAll('.opt-row').length <= 2) return;
+        list.removeChild(row);
+        markCorrect(list);
+      });
+      const row = el('div', { className: 'opt-row' }, radio, text, remove);
+      list.appendChild(row);
+      markCorrect(list);
+    }
+
+    function addQuestion(q) {
+      q = q || {};
+      const group = 'correct_' + (uid++);
+      const opts = (Array.isArray(q.options) && q.options.length ? q.options : ['', '', '', '']).map(String);
+      while (opts.length < 2) opts.push('');
+
+      const title = el('strong', { className: 'q-title' });
+      const removeQ = el('button', { type: 'button', className: 'icon-btn', title: 'Remove question' }, '✕ Remove');
+      const head = el('div', { className: 'q-card-head' }, title, removeQ);
+
+      const textarea = el('textarea', { maxLength: 1000, placeholder: 'Type the question…', rows: 2 });
+      textarea.value = q.text || '';
+
+      const list = el('div', { className: 'opt-list' });
+      const correct = Number.isInteger(Number(q.correct)) && q.correct !== null && q.correct !== '' ? Number(q.correct) : -1;
+      opts.forEach((o, i) => addOptionRow(list, group, o, i === correct));
+
+      const addOpt = el('button', { type: 'button', className: 'btn secondary tiny' }, '+ Add option');
+      addOpt.addEventListener('click', () => {
+        if (list.querySelectorAll('.opt-row').length < MAX_OPTIONS) addOptionRow(list, group, '', false);
+      });
+
+      const card = el('div', { className: 'q-card' }, head, textarea, list, addOpt);
+      removeQ.addEventListener('click', () => {
+        if (questionsEl.querySelectorAll('.q-card').length <= 1) return;
+        questionsEl.removeChild(card);
+        renumber();
+      });
+      questionsEl.appendChild(card);
+      renumber();
+      return card;
+    }
+
+    document.getElementById('add-question').addEventListener('click', () => {
+      const card = addQuestion();
+      card.querySelector('textarea').focus();
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    (initialQuestions.length ? initialQuestions : [{}]).forEach(addQuestion);
+
+    function showClientError(msg) {
+      const box = document.getElementById('client-error');
+      box.textContent = msg;
+      box.style.display = 'flex';
+      const serverErr = document.getElementById('server-error');
+      if (serverErr) serverErr.style.display = 'none';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('test-form').addEventListener('submit', (e) => {
+      const data = [];
+      const cards = questionsEl.querySelectorAll('.q-card');
+      for (let i = 0; i < cards.length; i++) {
+        const card = cards[i];
+        const text = card.querySelector('textarea').value.trim();
+        const rows = [...card.querySelectorAll('.opt-row')];
+        const options = rows.map(r => r.querySelector('input[type=text]').value.trim());
+        const correct = rows.findIndex(r => r.querySelector('input[type=radio]').checked);
+
+        if (!text) { e.preventDefault(); return showClientError(`Question ${i + 1} has no text.`); }
+        if (options.filter(Boolean).length < 2) { e.preventDefault(); return showClientError(`Question ${i + 1} needs at least 2 filled-in options.`); }
+        if (correct < 0) { e.preventDefault(); return showClientError(`Question ${i + 1}: click the circle next to the correct answer.`); }
+        if (!options[correct]) { e.preventDefault(); return showClientError(`Question ${i + 1}: the correct answer can't be a blank option.`); }
+        data.push({ text, options, correct });
+      }
+      document.getElementById('questions_json').value = JSON.stringify(data);
+    });
+  </script>
+</body>
+</html>

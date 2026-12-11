@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Administrator sign in — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="center-screen" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+    <div class="card" style="background:var(--paper-raised); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-md); padding:40px; max-width:380px; width:100%;">
+      <div class="brand" style="margin-bottom:6px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.2" stroke="#1E2A66" stroke-width="1.6"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/><path d="M17 4l1.3 1.3L21 3" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Admin Portal
+      </div>
+      <p class="form-sub">Sign in to manage examiners and oversee all exam activity.</p>
+
+      {% if error %}
+        <div class="error-msg">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('admin_login') }}">
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn full">Sign in</button>
+      </form>
+      <p style="font-size:0.8rem; color:var(--ink-faint); margin-top:18px; text-align:center;">
+        <a href="{{ url_for('login') }}">Student login</a> &nbsp;·&nbsp; <a href="{{ url_for('examiner_login') }}">Examiner login</a>
+      </p>
+      <p style="font-size:0.76rem; color:var(--ink-faint); margin-top:10px; text-align:center;">
+        Default demo credentials: admin / admin123
+      </p>
+    </div>
+  </div>
+</body>
+</html>

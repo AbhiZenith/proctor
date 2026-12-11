@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign in — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="split-screen">
+    <div class="split-panel-brand">
+      <div class="brand">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5.2 3.4 9.8 8 11 4.6-1.2 8-5.8 8-11V5l-8-3z" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M9 12l2 2 4-4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Proctor
+      </div>
+
+      <div>
+        <div class="brand-headline">Take your exam with confidence — monitored fairly, for everyone.</div>
+        <div class="brand-sub">Proctor watches for the basics — an empty seat, an extra face, a long look away — so instructors can trust remote results without micromanaging students.</div>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.6"/><path d="M8 12l2.5 2.5L16 9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          On-device face check
+        </div>
+        <div class="trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#fff" stroke-width="1.6"/><path d="M8 12h8M8 16h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          Transparent logging
+        </div>
+        <div class="trust-item">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+          No install needed
+        </div>
+      </div>
+    </div>
+
+    <div class="split-panel-form">
+      <div class="form-card">
+        <h1>Sign in to your exam</h1>
+        <p class="form-sub">Enter your college email and password to continue.</p>
+
+        {% if registered %}
+          <div class="status-pill ok" style="width:auto; display:inline-flex; margin-bottom:16px;">
+            <span class="dot"></span><span>Account created — sign in below.</span>
+          </div>
+        {% endif %}
+
+        {% if error %}
+          <div class="error-msg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg>
+            {{ error }}
+          </div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="field">
+            <label for="email">College email</label>
+            <input type="email" id="email" name="email" required autofocus placeholder="yourname@ggi.ac.in">
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required>
+          </div>
+          <button type="submit" class="btn full">
+            Sign in
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </form>
+        <p style="font-size:0.85rem; color:var(--ink-soft); margin-top:16px; text-align:center;">
+          New here? <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+        <p style="font-size:0.8rem; color:var(--ink-faint); margin-top:12px; text-align:center;">
+          <a href="{{ url_for('examiner_login') }}">Examiner login</a> &nbsp;·&nbsp; <a href="{{ url_for('admin_login') }}">Admin login</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

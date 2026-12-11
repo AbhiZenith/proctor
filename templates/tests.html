@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Your tests — Proctor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set nav_active = 'tests' %}
+  {% include "_student_nav.html" %}
+
+  <div class="admin-wrap">
+    <h1 style="font-size:1.3rem;">Available tests</h1>
+    <p style="color:var(--ink-soft); font-size:0.92rem; margin-top:-8px;">Only tests your instructor has published appear here. Finished attempts and results are under <a href="{{ url_for('my_results') }}">My Results</a>.</p>
+
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="notice">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    {% if cards %}
+    <div style="display:flex; flex-direction:column; gap:14px; margin-top:20px;">
+      {% for c in cards %}
+      {% set t = c.test %}
+      <div class="side-card" style="display:flex; align-items:center; justify-content:space-between; padding:22px; gap:16px;">
+        <div>
+          <h3 style="text-transform:none; letter-spacing:0; font-size:1.05rem; font-family:var(--serif); color:var(--ink); margin-bottom:4px;">{{ t.title }}</h3>
+          <span style="color:var(--ink-soft); font-size:0.85rem;">{{ t.questions|length }} questions · {{ t.duration_minutes }} min</span>
+          {% if c.resuming %}<span class="badge warn" style="margin-left:10px;">In progress</span>
+          {% elif c.can_start %}<span class="badge low" style="margin-left:10px;">Open</span>
+          {% else %}<span class="badge neutral" style="margin-left:10px;">Attempts used</span>{% endif %}
+          {% if c.limit %}<span style="color:var(--ink-faint); font-size:0.82rem; margin-left:8px;">Attempt {{ [c.used + (0 if c.resuming else 1), c.limit]|min }} of {{ c.limit }}</span>{% endif %}
+          {% if t.description %}<div style="color:var(--ink-soft); font-size:0.88rem; margin-top:6px;">{{ t.description }}</div>{% endif %}
+        </div>
+        {% if c.resuming %}
+          <a href="{{ url_for('exam', test_id=t.id) }}" class="btn">Resume exam</a>
+        {% elif c.can_start %}
+          <a href="{{ url_for('instructions', test_id=t.id) }}" class="btn">Start test</a>
+        {% else %}
+          <span class="btn secondary" style="pointer-events:none; opacity:0.6;">No attempts left</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="side-card empty-card">
+      <p style="color:var(--ink-soft); margin:0;">No tests are currently available. Check back once your instructor publishes one.</p>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

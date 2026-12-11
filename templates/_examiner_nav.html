@@ -1,0 +1,12 @@
+<div class="topbar">
+  <div class="brand" style="color:var(--primary-dark); font-size:1.1rem;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#1E2A66" stroke-width="1.6"/><path d="M8 12h8M8 16h5" stroke="#1E2A66" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Examiner Portal
+  </div>
+  <div class="topbar-right">
+    <a href="{{ url_for('examiner_dashboard') }}" class="student-tag" style="text-decoration:none;{% if nav_active == 'sessions' %} background:var(--primary); color:#fff;{% endif %}">Sessions</a>
+    <a href="{{ url_for('examiner_tests') }}" class="student-tag" style="text-decoration:none;{% if nav_active == 'tests' %} background:var(--primary); color:#fff;{% endif %}">My Tests</a>
+    <div class="student-tag">{{ examiner_name }}</div>
+    <a href="{{ url_for('examiner_logout') }}" class="btn secondary" style="padding:7px 14px; font-size:0.85rem;">Sign out</a>
+  </div>
+</div>
