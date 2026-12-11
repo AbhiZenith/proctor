@@ -2,6 +2,8 @@
 
 A Flask web app for running online multiple-choice exams with real-time, AI-based cheating detection. The student's webcam and microphone are monitored during the exam, suspicious behaviour adds to an **alert score**, and examiners review each attempt before results are released.
 
+**🔗 Live showcase:** [abhizenith.github.io/proctor](https://abhizenith.github.io/proctor/)
+
 ## Features
 
 - **Face & gaze monitoring** (MediaPipe Face Landmarker + OpenCV `solvePnP`): detects no face, multiple faces, head turned away, and eyes looking off-screen.
@@ -30,6 +32,12 @@ python app.py
 Open http://127.0.0.1:5000.
 
 The face-landmark model (~3.7 MB) and YOLOv8n weights (~6 MB) download automatically on first use, so the first run needs an internet connection.
+
+On Linux (including GitHub Codespaces), install these system libraries first:
+
+```bash
+sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0 libegl1 libgles2
+```
 
 ### Default logins
 
